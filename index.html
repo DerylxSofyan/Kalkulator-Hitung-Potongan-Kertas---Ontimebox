@@ -1,150 +1,394 @@
 <!doctype html>
 <html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,700&family=Poppins:ital,wght@1,500&display=swap">
-<title>Kalkulator Potong Kertas | Ontimebox</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<main>
-<h1><span class="judul">Kalkulator Potong Kertas</span> <span class="logo">ONTIMEBOX</span></h1>
-<section id="form">
-  <label>Nama potongan<input id="nama" placeholder="Contoh: Box kue"></label>
-  <p></p>
-  <fieldset><legend>Ukuran plano</legend><div class="row">
-    <label>Lebar<input id="pw" type="text" inputmode="decimal" autocomplete="off" value="65"></label>
-    <label>Tinggi<input id="ph" type="text" inputmode="decimal" autocomplete="off" value="100"></label>
-    <select id="pu" aria-label="Satuan plano"><option>cm</option><option>mm</option></select>
-  </div></fieldset>
-  <fieldset><legend>Ukuran potongan</legend><div class="row">
-    <label>Lebar<input id="cw" type="text" inputmode="decimal" autocomplete="off" value="10"></label>
-    <label>Tinggi<input id="ch" type="text" inputmode="decimal" autocomplete="off" value="15"></label>
-    <select id="cu" aria-label="Satuan potongan"><option>cm</option><option>mm</option></select>
-  </div></fieldset>
-  <fieldset><legend>Offset (lebihan per sisi)</legend><div class="row">
-    <label>Tambahan<input id="of" type="text" inputmode="decimal" autocomplete="off" value="0"></label>
-    <select id="ou" aria-label="Satuan offset"><option>cm</option><option>mm</option></select>
-  </div></fieldset>
-  <label>Orientasi potong<select id="mode"><option value="auto">Otomatis (terbanyak)</option><option value="p">Portrait</option><option value="l">Landscape</option></select></label>
-  <p></p>
-  <label>Jumlah order (opsional, pcs)<input id="order" type="text" inputmode="numeric" autocomplete="off"></label>
-</section>
-<section>
-  <p id="msg" role="status"></p>
-  <canvas id="cv" aria-label="Preview susunan potongan"></canvas>
-</section>
-<div class="bar"><strong id="hasil"></strong><button id="dl">Download JPG</button></div>
-<footer>© 2026 Deryl</footer>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-// semua ukuran dihitung dalam 0,1 mm supaya tidak ada galat desimal
-const unit=(v,u)=>Math.round((Number($(v).value.trim().replace(',','.'))||0)*($(u).value==='cm'?100:10));
-const fmt=n=>n.toLocaleString('id-ID',{maximumFractionDigits:2});
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,700&family=Poppins:ital,wght@1,500&display=swap"
+    />
+    <title>Kalkulator Potong Kertas | Ontimebox</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>
+        <span class="judul">Kalkulator Potong Kertas</span>
+        <span class="logo">ONTIMEBOX</span>
+      </h1>
+      <section id="form">
+        <label
+          >Nama potongan<input id="nama" placeholder="Contoh: Box kue"
+        /></label>
+        <p></p>
+        <fieldset>
+          <legend>Ukuran plano</legend>
+          <div class="row">
+            <label
+              >Lebar<input
+                id="pw"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                value="65"
+            /></label>
+            <label
+              >Tinggi<input
+                id="ph"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                value="100"
+            /></label>
+            <select id="pu" aria-label="Satuan plano">
+              <option>cm</option>
+              <option>mm</option>
+            </select>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Ukuran potongan.</legend>
+          <div class="row">
+            <label
+              >Lebar<input
+                id="cw"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                value="10"
+            /></label>
+            <label
+              >Tinggi<input
+                id="ch"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                value="15"
+            /></label>
+            <select id="cu" aria-label="Satuan potongan">
+              <option>cm</option>
+              <option>mm</option>
+            </select>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Offset (lebihan per sisi)</legend>
+          <div class="row">
+            <label
+              >Tambahan<input
+                id="of"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                value="0"
+            /></label>
+            <select id="ou" aria-label="Satuan offset">
+              <option>cm</option>
+              <option>mm</option>
+            </select>
+          </div>
+        </fieldset>
+        <label
+          >Orientasi potong<select id="mode">
+            <option value="auto">Otomatis (terbanyak)</option>
+            <option value="p">Portrait</option>
+            <option value="l">Landscape</option>
+          </select></label
+        >
+        <p></p>
+        <label
+          >Jumlah order (opsional, pcs)<input
+            id="order"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+        /></label>
+      </section>
+      <section>
+        <p id="msg" role="status"></p>
+        <canvas id="cv" aria-label="Preview susunan potongan"></canvas>
+      </section>
+      <div class="bar">
+        <strong id="hasil"></strong><button id="dl">Download JPG</button>
+      </div>
+      <footer>© 2026 Deryl</footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      // semua ukuran dihitung dalam 0,1 mm supaya tidak ada galat desimal
+      const unit = (v, u) =>
+        Math.round(
+          (Number($(v).value.trim().replace(",", ".")) || 0) *
+            ($(u).value === "cm" ? 100 : 10),
+        );
+      const fmt = (n) =>
+        n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 
-function grid(x,y,W,H,w,h){
-  const c=Math.floor(W/w),r=Math.floor(H/h);
-  return {n:c*r,blocks:c*r?[{x,y,c,r,w,h}]:[]};
-}
-// potong lurus: coba grid penuh, lalu belah bidang dan isi tiap bagian
-function pack(W,H,sizes,depth,memo){
-  const key=W+','+H+','+depth;
-  if(memo.has(key))return memo.get(key);
-  let best={n:0,blocks:[]};
-  for(const [w,h] of sizes){const g=grid(0,0,W,H,w,h);if(g.n>best.n)best=g;}
-  if(depth>0){
-    for(const vertical of [true,false]){
-      const len=vertical?W:H,cuts=new Set();
-      for(const s of sizes){const d=s[vertical?0:1];for(let k=d;k<len;k+=d)cuts.add(k);}
-      for(const k of cuts){
-        const a=pack(vertical?k:W,vertical?H:k,sizes,depth-1,memo);
-        const b=pack(vertical?W-k:W,vertical?H:H-k,sizes,depth-1,memo);
-        if(a.n+b.n>best.n)best={n:a.n+b.n,blocks:a.blocks.concat(b.blocks.map(o=>({...o,x:o.x+(vertical?k:0),y:o.y+(vertical?0:k)})))};
+      function grid(x, y, W, H, w, h) {
+        const c = Math.floor(W / w),
+          r = Math.floor(H / h);
+        return { n: c * r, blocks: c * r ? [{ x, y, c, r, w, h }] : [] };
       }
-    }
-  }
-  memo.set(key,best);
-  return best;
-}
+      // potong lurus: coba grid penuh, lalu belah bidang dan isi tiap bagian
+      function pack(W, H, sizes, depth, memo) {
+        const key = W + "," + H + "," + depth;
+        if (memo.has(key)) return memo.get(key);
+        let best = { n: 0, blocks: [] };
+        for (const [w, h] of sizes) {
+          const g = grid(0, 0, W, H, w, h);
+          if (g.n > best.n) best = g;
+        }
+        if (depth > 0) {
+          for (const vertical of [true, false]) {
+            const len = vertical ? W : H,
+              cuts = new Set();
+            for (const s of sizes) {
+              const d = s[vertical ? 0 : 1];
+              for (let k = d; k < len; k += d) cuts.add(k);
+            }
+            for (const k of cuts) {
+              const a = pack(
+                vertical ? k : W,
+                vertical ? H : k,
+                sizes,
+                depth - 1,
+                memo,
+              );
+              const b = pack(
+                vertical ? W - k : W,
+                vertical ? H : H - k,
+                sizes,
+                depth - 1,
+                memo,
+              );
+              if (a.n + b.n > best.n)
+                best = {
+                  n: a.n + b.n,
+                  blocks: a.blocks.concat(
+                    b.blocks.map((o) => ({
+                      ...o,
+                      x: o.x + (vertical ? k : 0),
+                      y: o.y + (vertical ? 0 : k),
+                    })),
+                  ),
+                };
+            }
+          }
+        }
+        memo.set(key, best);
+        return best;
+      }
 
-function draw(){
-  const W=unit('pw','pu'),H=unit('ph','pu'),a=unit('cw','cu'),b=unit('ch','cu'),of=unit('of','ou');
-  const cv=$('cv'),g=cv.getContext('2d');
-  const fail=t=>{$('msg').textContent=t;cv.hidden=true;$('dl').disabled=true;$('hasil').textContent='';};
-  if(W<=0||H<=0||a<=0||b<=0||of<0)return fail('Isi ukuran plano dan potongan dengan angka lebih dari 0.');
-  const s=Math.min(a,b)+2*of,l=Math.max(a,b)+2*of,mode=$('mode').value;
-  if((W*H)/(s*l)>5000)return fail('Potongan terlalu kecil (lebih dari 5.000). Periksa lagi satuannya.');
-  const sizes=mode==='p'?[[s,l]]:mode==='l'?[[l,s]]:[[s,l],[l,s]];
-  const ratio=Math.max(W,H)/s;
-  const res=pack(W,H,sizes,mode!=='auto'?0:ratio>30?1:ratio>14?2:3,new Map());
-  if(!res.n)return fail('Potongan (termasuk offset) tidak muat di plano.');
-  cv.hidden=false;$('dl').disabled=false;$('msg').textContent='';$('hasil').innerHTML=`Dapat <b>${fmt(res.n)}</b> <span>potong</span>`;
+      function draw() {
+        const W = unit("pw", "pu"),
+          H = unit("ph", "pu"),
+          a = unit("cw", "cu"),
+          b = unit("ch", "cu"),
+          of = unit("of", "ou");
+        const cv = $("cv"),
+          g = cv.getContext("2d");
+        const fail = (t) => {
+          $("msg").textContent = t;
+          cv.hidden = true;
+          $("dl").disabled = true;
+          $("hasil").textContent = "";
+        };
+        if (W <= 0 || H <= 0 || a <= 0 || b <= 0 || of < 0)
+          return fail(
+            "Isi ukuran plano dan potongan dengan angka lebih dari 0.",
+          );
+        const s = Math.min(a, b) + 2 * of,
+          l = Math.max(a, b) + 2 * of,
+          mode = $("mode").value;
+        if ((W * H) / (s * l) > 5000)
+          return fail(
+            "Potongan terlalu kecil (lebih dari 5.000). Periksa lagi satuannya.",
+          );
+        const sizes =
+          mode === "p"
+            ? [[s, l]]
+            : mode === "l"
+              ? [[l, s]]
+              : [
+                  [s, l],
+                  [l, s],
+                ];
+        const ratio = Math.max(W, H) / s;
+        const res = pack(
+          W,
+          H,
+          sizes,
+          mode !== "auto" ? 0 : ratio > 30 ? 1 : ratio > 14 ? 2 : 3,
+          new Map(),
+        );
+        if (!res.n)
+          return fail("Potongan (termasuk offset) tidak muat di plano.");
+        cv.hidden = false;
+        $("dl").disabled = false;
+        $("msg").textContent = "";
+        $("hasil").innerHTML = `Dapat <b>${fmt(res.n)}</b> <span>potong</span>`;
 
-  // gambar: ukuran kanvas tetap supaya hasil JPG tajam
-  const k=Math.min(1000/W,1100/H),dw=W*k,dh=H*k,X=80+(1000-dw)/2,Y=340;
-  cv.width=1160;cv.height=Y+dh+200;
-  g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
-  const text=(t,x,y,size,color='#000',bold=true)=>{g.fillStyle=color;g.font=`${bold?700:400} ${size}px system-ui,sans-serif`;g.textAlign='center';g.fillText(t,x,y,1100);};
-  g.fillStyle='#000';g.textAlign='right';g.font='italic 700 36px Montserrat,system-ui,sans-serif';g.fillText('ONTIMEBOX',1120,60);
-  text('Potongan: '+($('nama').value.trim()||'-'),580,125,40);
-  const cu=$('cu').value,cd=cu==='cm'?100:10;
-  const off=of?` (offset ${fmt(of/($('ou').value==='cm'?100:10))} ${$('ou').value} per sisi)`:'';
-  text(`Ukuran per potong: ${fmt(a/cd)} × ${fmt(b/cd)} ${cu}${off}`,580,240,30);
-  const parts=[['Dapat ','#000',700],[fmt(res.n),'#0a7d32',700],[' potong','#0a7d32',300]],font=w=>`${w} 72px system-ui,sans-serif`;
-  let tx=580-parts.reduce((t,[v,,w])=>(g.font=font(w),t+g.measureText(v).width),0)/2;
-  g.textAlign='left';
-  for(const [v,c,w] of parts){g.font=font(w);g.fillStyle=c;g.fillText(v,tx,195);tx+=g.measureText(v).width;}
-  const order=Number($('order').value.replace(/\D/g,''));
-  const used=res.n*s*l/(W*H)*100;
-  text(`Terpakai ${fmt(used)}%, sisa ${fmt(100-used)}%`+(order>0?`. Order ${fmt(order)} pcs butuh ${fmt(Math.ceil(order/res.n))} plano`:''),580,285,26,'#000',false);
+        // gambar: ukuran kanvas tetap supaya hasil JPG tajam
+        const k = Math.min(1000 / W, 1100 / H),
+          dw = W * k,
+          dh = H * k,
+          X = 80 + (1000 - dw) / 2,
+          Y = 340;
+        cv.width = 1160;
+        cv.height = Y + dh + 200;
+        g.fillStyle = "#fff";
+        g.fillRect(0, 0, cv.width, cv.height);
+        const text = (t, x, y, size, color = "#000", bold = true) => {
+          g.fillStyle = color;
+          g.font = `${bold ? 700 : 400} ${size}px system-ui,sans-serif`;
+          g.textAlign = "center";
+          g.fillText(t, x, y, 1100);
+        };
+        g.fillStyle = "#000";
+        g.textAlign = "right";
+        g.font = "italic 700 36px Montserrat,system-ui,sans-serif";
+        g.fillText("ONTIMEBOX", 1120, 60);
+        text("Potongan: " + ($("nama").value.trim() || "-"), 580, 125, 40);
+        const cu = $("cu").value,
+          cd = cu === "cm" ? 100 : 10;
+        const off = of
+          ? ` (offset ${fmt(of / ($("ou").value === "cm" ? 100 : 10))} ${$("ou").value} per sisi)`
+          : "";
+        text(
+          `Ukuran per potong: ${fmt(a / cd)} × ${fmt(b / cd)} ${cu}${off}`,
+          580,
+          240,
+          30,
+        );
+        const parts = [
+            ["Dapat ", "#000", 700],
+            [fmt(res.n), "#0a7d32", 700],
+            [" potong", "#0a7d32", 300],
+          ],
+          font = (w) => `${w} 72px system-ui,sans-serif`;
+        let tx =
+          580 -
+          parts.reduce(
+            (t, [v, , w]) => ((g.font = font(w)), t + g.measureText(v).width),
+            0,
+          ) /
+            2;
+        g.textAlign = "left";
+        for (const [v, c, w] of parts) {
+          g.font = font(w);
+          g.fillStyle = c;
+          g.fillText(v, tx, 195);
+          tx += g.measureText(v).width;
+        }
+        const order = Number($("order").value.replace(/\D/g, ""));
+        const used = ((res.n * s * l) / (W * H)) * 100;
+        text(
+          `Terpakai ${fmt(used)}%, sisa ${fmt(100 - used)}%` +
+            (order > 0
+              ? `. Order ${fmt(order)} pcs butuh ${fmt(Math.ceil(order / res.n))} plano`
+              : ""),
+          580,
+          285,
+          26,
+          "#000",
+          false,
+        );
 
-  g.save();g.beginPath();g.rect(X,Y,dw,dh);g.clip();
-  g.strokeStyle='#ff7a00';g.lineWidth=2;g.beginPath();
-  for(let d=0;d<dw+dh;d+=14){g.moveTo(X+d,Y);g.lineTo(X+d-dh,Y+dh);}
-  g.stroke();g.restore();
-  const count={p:0,l:0};
-  for(const o of res.blocks){
-    const land=o.w>o.h,square=o.w===o.h;
-    count[land?'l':'p']+=o.c*o.r;
-    g.fillStyle=land?'#fde2e2':'#dbe8ff';g.strokeStyle=land?'#d00000':'#0047cc';
-    g.lineWidth=Math.max(1,Math.min(3,o.w*k/12));
-    for(let i=0;i<o.c;i++)for(let j=0;j<o.r;j++){
-      const x=X+(o.x+i*o.w)*k,y=Y+(o.y+j*o.h)*k;
-      g.fillRect(x,y,o.w*k,o.h*k);g.strokeRect(x+1,y+1,o.w*k-2,o.h*k-2);
-      const label=`${fmt((o.w-2*of)/cd)}×${fmt((o.h-2*of)/cd)} ${cu}`,fs=Math.min(o.w*k/(label.length*.65),o.h*k/2.5,24);
-      if(fs>=8){g.save();g.fillStyle='#000';g.font=`700 ${fs}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(label,x+o.w*k/2,y+o.h*k/2);g.restore();}
-    }
-  }
-  g.strokeStyle='#000';g.lineWidth=3;g.strokeRect(X,Y,dw,dh);
-  const u=$('pu').value,div=u==='cm'?100:10;
-  text(`${fmt(W/div)} ${u}`,X+dw/2,Y-16,30);
-  g.save();g.translate(X-22,Y+dh/2);g.rotate(-Math.PI/2);text(`${fmt(H/div)} ${u}`,0,0,30);g.restore();
+        g.save();
+        g.beginPath();
+        g.rect(X, Y, dw, dh);
+        g.clip();
+        g.strokeStyle = "#ff7a00";
+        g.lineWidth = 2;
+        g.beginPath();
+        for (let d = 0; d < dw + dh; d += 14) {
+          g.moveTo(X + d, Y);
+          g.lineTo(X + d - dh, Y + dh);
+        }
+        g.stroke();
+        g.restore();
+        const count = { p: 0, l: 0 };
+        for (const o of res.blocks) {
+          const land = o.w > o.h,
+            square = o.w === o.h;
+          count[land ? "l" : "p"] += o.c * o.r;
+          g.fillStyle = land ? "#fde2e2" : "#dbe8ff";
+          g.strokeStyle = land ? "#d00000" : "#0047cc";
+          g.lineWidth = Math.max(1, Math.min(3, (o.w * k) / 12));
+          for (let i = 0; i < o.c; i++)
+            for (let j = 0; j < o.r; j++) {
+              const x = X + (o.x + i * o.w) * k,
+                y = Y + (o.y + j * o.h) * k;
+              g.fillRect(x, y, o.w * k, o.h * k);
+              g.strokeRect(x + 1, y + 1, o.w * k - 2, o.h * k - 2);
+              const label = `${fmt((o.w - 2 * of) / cd)}×${fmt((o.h - 2 * of) / cd)} ${cu}`,
+                fs = Math.min(
+                  (o.w * k) / (label.length * 0.65),
+                  (o.h * k) / 2.5,
+                  24,
+                );
+              if (fs >= 8) {
+                g.save();
+                g.fillStyle = "#000";
+                g.font = `700 ${fs}px system-ui,sans-serif`;
+                g.textAlign = "center";
+                g.textBaseline = "middle";
+                g.fillText(label, x + (o.w * k) / 2, y + (o.h * k) / 2);
+                g.restore();
+              }
+            }
+        }
+        g.strokeStyle = "#000";
+        g.lineWidth = 3;
+        g.strokeRect(X, Y, dw, dh);
+        const u = $("pu").value,
+          div = u === "cm" ? 100 : 10;
+        text(`${fmt(W / div)} ${u}`, X + dw / 2, Y - 16, 30);
+        g.save();
+        g.translate(X - 22, Y + dh / 2);
+        g.rotate(-Math.PI / 2);
+        text(`${fmt(H / div)} ${u}`, 0, 0, 30);
+        g.restore();
 
-  const ly=Y+dh+70;
-  const square=s===l;
-  if(square)text(`Potongan persegi: ${fmt(res.n)}`,580,ly,30);
-  else{
-    const key=(x,fill,label)=>{g.fillStyle=fill;g.fillRect(x-150,ly-25,30,30);g.strokeStyle='#000';g.lineWidth=3;g.strokeRect(x-150,ly-25,30,30);text(label,x+20,ly,30);};
-    key(380,'#0047cc',`Portrait: ${fmt(count.p)}`);
-    key(780,'#d00000',`Landscape: ${fmt(count.l)}`);
-  }
-  text('Area bergaris = sisa kertas',580,ly+60,24,'#000',false);
-}
+        const ly = Y + dh + 70;
+        const square = s === l;
+        if (square) text(`Potongan persegi: ${fmt(res.n)}`, 580, ly, 30);
+        else {
+          const key = (x, fill, label) => {
+            g.fillStyle = fill;
+            g.fillRect(x - 150, ly - 25, 30, 30);
+            g.strokeStyle = "#000";
+            g.lineWidth = 3;
+            g.strokeRect(x - 150, ly - 25, 30, 30);
+            text(label, x + 20, ly, 30);
+          };
+          key(380, "#0047cc", `Portrait: ${fmt(count.p)}`);
+          key(780, "#d00000", `Landscape: ${fmt(count.l)}`);
+        }
+        text("Area bergaris = sisa kertas", 580, ly + 60, 24, "#000", false);
+      }
 
-$('form').addEventListener('input',draw);
-$('dl').addEventListener('click',()=>{
-  $('cv').toBlob(blob=>{
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
-    a.download='potongan-'+($('nama').value.trim().replace(/[^\w-]+/g,'-')||'kertas')+'.jpg';
-    a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  },'image/jpeg',.95);
-});
-draw();
-document.fonts.load('italic 700 36px Montserrat').then(draw,()=>{});
-</script>
-</body>
+      $("form").addEventListener("input", draw);
+      $("dl").addEventListener("click", () => {
+        $("cv").toBlob(
+          (blob) => {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download =
+              "potongan-" +
+              ($("nama")
+                .value.trim()
+                .replace(/[^\w-]+/g, "-") || "kertas") +
+              ".jpg";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          },
+          "image/jpeg",
+          0.95,
+        );
+      });
+      draw();
+      document.fonts.load("italic 700 36px Montserrat").then(draw, () => {});
+    </script>
+  </body>
 </html>
